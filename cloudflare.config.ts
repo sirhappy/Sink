@@ -49,14 +49,30 @@ const SERVER_RUNTIME_VAR_NAMES = [
   'AI_OG_PROMPT',
 ] as const
 
-export function loadDeployEnv(): Record<string, string | undefined> {
-  let fileEnv: Record<string, string | undefined> = {}
+function readEnvFile(name: string): Record<string, string | undefined> {
   try {
-    fileEnv = parseEnv(readFileSync(new URL('.env', import.meta.url), 'utf8'))
+    return parseEnv(readFileSync(new URL(name, import.meta.url), 'utf8'))
   } catch {
-    // `.env` is optional (CI/Cloudflare Workers Builds inject env directly).
+    // Both files are optional (CI/Cloudflare Workers Builds inject env directly).
+    return {}
   }
-  return { ...fileEnv, ...process.env }
+}
+
+// `deploy.env` holds an instance's deploy settings apart from a developer's
+// `.env` (both untracked); `.env`, then the process environment, override it.
+export function loadDeployEnv(): Record<string, string | undefined> {
+  return { ...readEnvFile('deploy.env'), ...readEnvFile('.env'), ...process.env }
+}
+
+// An instance with share domains must name its admin host, or a deploy would
+// open the dashboard and the API on every share domain again.
+export function assertAdminHost(env: Record<string, string | undefined>): void {
+  const has = (name: string) =>
+    ['SINK_', 'NITRO_', 'NUXT_PUBLIC_', 'NUXT_'].some((prefix) => env[prefix + name]?.trim())
+  if (has('DOMAINS') && !has('ADMIN_HOST'))
+    throw new Error(
+      'SINK_DOMAINS is set without SINK_ADMIN_HOST: name the host that serves the dashboard (deploy.env).',
+    )
 }
 
 function readOptional(env: Record<string, string | undefined>, key: string): string | undefined {
@@ -129,6 +145,7 @@ export function resolveDeployBindings(
 
 export default defineConfig(({ isPreview, mode }) => {
   const deployEnv = loadDeployEnv()
+  if (mode !== 'test' && mode !== 'development') assertAdminHost(deployEnv)
   const resolved = resolveDeployBindings(deployEnv, isPreview)
   const includeLocalR2Fallback = mode === 'test' || mode === 'development'
   const r2Bucket = resolved.r2Bucket ?? (includeLocalR2Fallback ? 'sink' : undefined)

@@ -54,3 +54,6 @@ opencode.json
 
 # Local deepwork session state
 .slim/deepwork/
+
+# This instance's deploy settings (read before .env): kept out of the public repo
+deploy.env

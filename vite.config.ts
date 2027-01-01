@@ -32,7 +32,9 @@ const hostOf = (value) =>
 const esc = (value) =>
   String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-function shareHome(host, contact) {
+function shareHome(host, rawContact) {
+  // '{host}' in the contact is the host asked for: support@{host} is one address a share host.
+  const contact = rawContact.split('{host}').join(host)
   const title = esc(host)
   const description = title + ' is a link service. Every link here leads straight to one page on the web, with no page in between.'
   const mail = contact.includes('@') && !contact.includes(':') ? 'mailto:' + contact : contact

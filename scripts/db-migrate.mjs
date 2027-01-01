@@ -6,14 +6,18 @@ import { parseEnv } from 'node:util'
 const LOCAL_DEFAULT_D1_ID = 'ef964055-65bf-4b78-b109-ac9c9290ae62'
 const LOCAL_PERSIST_DIR = '.wrangler/state'
 
-function loadEnv() {
-  let fileEnv = {}
+function readEnvFile(name) {
   try {
-    fileEnv = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'))
+    return parseEnv(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))
   } catch {
-    // Optional local .env
+    // Optional file
+    return {}
   }
-  return { ...fileEnv, ...process.env }
+}
+
+// As cloudflare.config.ts loadDeployEnv: deploy.env, then a local .env, then the process.
+function loadEnv() {
+  return { ...readEnvFile('deploy.env'), ...readEnvFile('.env'), ...process.env }
 }
 
 const ALLOWED_FLAGS = new Set(['--local', '--remote', '--quiet'])

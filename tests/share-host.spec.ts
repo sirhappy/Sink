@@ -57,6 +57,10 @@ describe('share hosts', () => {
     expect(html).toContain('property="og:url" content="https://go.example.com/"')
     expect(html).toContain('mailto:abuse@example.com')
     expect(html).not.toContain('Sink')
+    Object.assign(env, { SINK_ABUSE_CONTACT: 'support@{host}' })
+    expect(await (await on('go.example.com', '/')).text()).toContain(
+      'mailto:support@go.example.com',
+    )
     // The admin host keeps the product's own home page.
     const admin = await on('admin.example.com', '/')
     expect(await admin.text()).not.toContain('<title>admin.example.com</title>')

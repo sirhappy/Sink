@@ -1,6 +1,6 @@
 import type { H3Event } from 'nitro/h3'
 
-import { resolveDeployBindings, resolveRuntimeVars } from '../../cloudflare.config'
+import { assertAdminHost, resolveDeployBindings, resolveRuntimeVars } from '../../cloudflare.config'
 import { getRuntimeConfig } from '../../server/config/runtime'
 
 describe('cloudflare.config resolveDeployBindings', () => {
@@ -120,5 +120,18 @@ describe('server runtime config priority (SINK_* > NUXT_*)', () => {
     const config = getRuntimeConfig(event)
     expect(config.homeURL).toBe('https://new.example.com')
     expect(config.public.homeURL).toBe('https://new.example.com')
+  })
+})
+
+describe('cloudflare.config assertAdminHost', () => {
+  it('refuses share domains without an admin host, and passes otherwise', () => {
+    expect(() => assertAdminHost({ SINK_DOMAINS: 'go.example.com' })).toThrow(/SINK_ADMIN_HOST/)
+    expect(() =>
+      assertAdminHost({ NUXT_PUBLIC_DOMAINS: 'go.example.com', SINK_ADMIN_HOST: ' ' }),
+    ).toThrow(/SINK_ADMIN_HOST/)
+    expect(() =>
+      assertAdminHost({ SINK_DOMAINS: 'go.example.com', SINK_ADMIN_HOST: 'admin.example.com' }),
+    ).not.toThrow()
+    expect(() => assertAdminHost({})).not.toThrow()
   })
 })
