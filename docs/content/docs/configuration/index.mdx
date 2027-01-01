@@ -70,14 +70,16 @@ Set in **Settings → Build → Variables and secrets** (forwarded automatically
 
 ## Optional runtime configuration
 
-| Variable                                            | Where                   | Purpose                                                            |
-| --------------------------------------------------- | ----------------------- | ------------------------------------------------------------------ |
-| `SINK_NOT_FOUND_REDIRECT`                           | Build → Worker vars     | Redirect URL for unknown short codes (always HTTP `302`)           |
-| `SINK_CF_ACCESS_TEAM_DOMAIN` + `SINK_CF_ACCESS_AUD` | Build → Worker vars     | Enable [Cloudflare Access](/configuration/cloudflare-access) login |
-| `SINK_ADMIN_EMAILS`                                 | Build → Worker vars     | Comma-separated Cloudflare Access emails granted admin permissions |
-| `SINK_SAFE_BROWSING_DOH`                            | Build → Worker vars     | DNS-over-HTTPS endpoint for automatic unsafe-domain checks         |
-| `SINK_WEBHOOK_URL`                                  | Build → Worker vars     | HTTP(S) endpoint for [click webhooks](/configuration/webhooks)     |
-| `SINK_WEBHOOK_SECRET`                               | Worker runtime (secret) | Optional webhook signing secret starting with `whsec_`             |
+| Variable                                            | Where                   | Purpose                                                                         |
+| --------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `SINK_NOT_FOUND_REDIRECT`                           | Build → Worker vars     | Redirect URL for unknown short codes (always HTTP `302`)                        |
+| `SINK_ADMIN_HOST`                                   | Build → Worker vars     | The one host serving the dashboard, API and docs; others serve short links only |
+| `SINK_ABUSE_CONTACT`                                | Build → Worker vars     | Email or URL for reporting a link, shown on a share host's `/`                  |
+| `SINK_CF_ACCESS_TEAM_DOMAIN` + `SINK_CF_ACCESS_AUD` | Build → Worker vars     | Enable [Cloudflare Access](/configuration/cloudflare-access) login              |
+| `SINK_ADMIN_EMAILS`                                 | Build → Worker vars     | Comma-separated Cloudflare Access emails granted admin permissions              |
+| `SINK_SAFE_BROWSING_DOH`                            | Build → Worker vars     | DNS-over-HTTPS endpoint for automatic unsafe-domain checks                      |
+| `SINK_WEBHOOK_URL`                                  | Build → Worker vars     | HTTP(S) endpoint for [click webhooks](/configuration/webhooks)                  |
+| `SINK_WEBHOOK_SECRET`                               | Worker runtime (secret) | Optional webhook signing secret starting with `whsec_`                          |
 
 ## Advanced runtime defaults
 

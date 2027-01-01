@@ -42,6 +42,8 @@ export interface ServerRuntimeConfig {
   safeBrowsingDoh: string
   webhookUrl: string
   webhookSecret: string
+  adminHost: string
+  abuseContact: string
   public: PublicRuntimeConfig
 }
 
@@ -163,6 +165,8 @@ export function getRuntimeConfigFromEnv(rawEnv?: unknown): ServerRuntimeConfig {
     cfAccessTeamDomain: readString(env, keysFor('CF_ACCESS_TEAM_DOMAIN')),
     cfAccessAud: readString(env, keysFor('CF_ACCESS_AUD')),
     adminEmails: readString(env, keysFor('ADMIN_EMAILS')),
+    adminHost: readString(env, keysFor('ADMIN_HOST'), ''),
+    abuseContact: readString(env, keysFor('ABUSE_CONTACT'), ''),
     redirectStatusCode: readRedirectStatusCode(env, keysFor('REDIRECT_STATUS_CODE')),
     linkCacheTtl: readNumber(env, keysFor('LINK_CACHE_TTL'), 60),
     redirectWithQuery: readBoolean(env, keysFor('REDIRECT_WITH_QUERY'), false),

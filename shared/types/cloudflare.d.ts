@@ -53,6 +53,8 @@ declare global {
       SINK_DISABLE_OG?: string
       SINK_EXPIRED_LINK_RETENTION_DAYS?: string
       SINK_NOT_FOUND_REDIRECT?: string
+      SINK_ADMIN_HOST?: string
+      SINK_ABUSE_CONTACT?: string
       SINK_SAFE_BROWSING_DOH?: string
       SINK_WEBHOOK_URL?: string
       SINK_WEBHOOK_SECRET?: string

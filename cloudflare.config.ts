@@ -24,6 +24,8 @@ const PUBLIC_RUNTIME_VAR_NAMES = [
 const SERVER_RUNTIME_VAR_NAMES = [
   'OUTBOUND_TRUSTED_ORIGINS',
   'NOT_FOUND_REDIRECT',
+  'ADMIN_HOST',
+  'ABUSE_CONTACT',
   'CF_ACCESS_TEAM_DOMAIN',
   'CF_ACCESS_AUD',
   'ADMIN_EMAILS',
@@ -160,7 +162,7 @@ export default defineConfig(({ isPreview, mode }) => {
       },
       assets: {
         htmlHandling: 'drop-trailing-slash',
-        runWorkerFirst: ['/', '/api/*', '/_docs/*', '/_assets/*'],
+        runWorkerFirst: ['/', '/api/*', '/_docs/*', '/_assets/*', '/dashboard', '/dashboard/*'],
       },
       env: {
         ...runtimeVarBindings,
