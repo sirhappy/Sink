@@ -20,15 +20,66 @@ import { defineConfig } from 'vite-plus'
 import { loadDeployEnv, resolveDeployBindings } from './cloudflare.config'
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './shared/config/locales'
 
+// `/` is prerendered and served as an asset before any middleware runs, so
+// both root overrides live here: the home redirect, and a share host's own
+// page (see server/middleware/0.share-host.ts for the rest of a share host).
 const WORKER_WRAPPER_SOURCE = `import handler, { $DurableObject } from './index.mjs'
 
 export { $DurableObject }
+
+const hostOf = (value) =>
+  String(value || '').trim().toLowerCase().replace(/^https?:[/][/]/, '').replace(/[/:].*$/, '')
+const esc = (value) =>
+  String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+function shareHome(host, contact) {
+  const title = esc(host)
+  const description = title + ' is a link service. Every link here leads straight to one page on the web, with no page in between.'
+  const mail = contact.includes('@') && !contact.includes(':') ? 'mailto:' + contact : contact
+  const report = contact
+    ? '<p>To report a link, write to <a href="' + esc(mail) + '">' + esc(contact) + '</a> with the link. Reported links are checked and taken down when they break the rules.</p>'
+    : ''
+  const html = [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>' + title + '</title>',
+    '<meta name="description" content="' + description + '">',
+    '<link rel="canonical" href="https://' + title + '/">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="' + title + '">',
+    '<meta property="og:title" content="' + title + '">',
+    '<meta property="og:description" content="' + description + '">',
+    '<meta property="og:url" content="https://' + title + '/">',
+    '<style>body{font:16px/1.6 system-ui,sans-serif;max-width:34rem;margin:18vh auto;padding:0 1.25rem;color:#1c1c1c;background:#fff}h1{font-size:1.4rem}a{color:inherit}@media(prefers-color-scheme:dark){body{color:#e8e8e8;background:#141414}}</style>',
+    '</head>',
+    '<body>',
+    '<h1>' + title + '</h1>',
+    '<p>' + description + '</p>',
+    '<p>Links are made by the publishers who use this service, for their own articles and stories. There is nothing to sign up for here.</p>',
+    report,
+    '</body>',
+    '</html>',
+  ].join('\\n')
+  return new Response(html, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'Strict-Transport-Security': 'max-age=31536000',
+    },
+  })
+}
 
 export default {
   ...handler,
   fetch(request, env, ctx) {
     const url = new URL(request.url)
     if (url.pathname === '/') {
+      const admin = hostOf(env.SINK_ADMIN_HOST || env.NITRO_ADMIN_HOST || env.NUXT_ADMIN_HOST)
+      if (admin && url.hostname.toLowerCase() !== admin)
+        return shareHome(url.hostname.toLowerCase(), String(env.SINK_ABUSE_CONTACT || env.NITRO_ABUSE_CONTACT || env.NUXT_ABUSE_CONTACT || '').trim())
       const homeURL = env.SINK_HOME_URL || env.NITRO_HOME_URL || env.NUXT_PUBLIC_HOME_URL || env.NUXT_HOME_URL
       if (homeURL)
         return new Response(null, { status: 302, headers: { Location: homeURL } })

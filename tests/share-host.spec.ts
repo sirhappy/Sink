@@ -12,6 +12,10 @@ beforeAll(async () => {
   await setLinkStoreD1Mode()
 })
 
+beforeEach(() => {
+  Object.assign(env, { SINK_ADMIN_HOST: '', SINK_ABUSE_CONTACT: '' })
+})
+
 afterEach(async () => {
   Object.assign(env, { SINK_ADMIN_HOST: '', SINK_ABUSE_CONTACT: '' })
   await deleteStoredLinks(createdSlugs.splice(0))
@@ -53,6 +57,9 @@ describe('share hosts', () => {
     expect(html).toContain('property="og:url" content="https://go.example.com/"')
     expect(html).toContain('mailto:abuse@example.com')
     expect(html).not.toContain('Sink')
+    // The admin host keeps the product's own home page.
+    const admin = await on('admin.example.com', '/')
+    expect(await admin.text()).not.toContain('<title>admin.example.com</title>')
   })
 
   it('still redirects short links on a share host', async () => {
